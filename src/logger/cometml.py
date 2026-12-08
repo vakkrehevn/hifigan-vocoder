@@ -1,4 +1,5 @@
 from datetime import datetime
+import os
 
 import numpy as np
 import pandas as pd
@@ -20,6 +21,7 @@ class CometMLWriter:
         run_id=None,
         run_name=None,
         mode="online",
+        api_key_env=None,
         **kwargs,
     ):
         """
@@ -40,12 +42,18 @@ class CometMLWriter:
         try:
             import comet_ml
 
-            comet_ml.login()
+            if api_key_env:
+                api_key = os.environ.get(api_key_env)
+                if not api_key:
+                    raise ValueError(f"Environment variable {api_key_env} is required")
+            else:
+                api_key = None
+                comet_ml.login()
 
             self.run_id = run_id
 
             resume = False
-            if project_config["trainer"].get("resume_from") is not None:
+            if project_config["trainer"].get("resume_from") is not None and run_id:
                 resume = True
 
             if resume:
@@ -54,7 +62,11 @@ class CometMLWriter:
                 else:
                     exp_class = comet_ml.ExistingExperiment
 
-                self.exp = exp_class(experiment_key=self.run_id)
+                self.exp = exp_class(
+                    experiment_key=self.run_id, api_key=api_key,
+                    auto_output_logging=None, log_env_details=False,
+                    log_git_metadata=False, log_git_patch=False, parse_args=False,
+                )
             else:
                 if mode == "offline":
                     exp_class = comet_ml.OfflineExperiment
@@ -65,13 +77,21 @@ class CometMLWriter:
                     project_name=project_name,
                     workspace=workspace,
                     experiment_key=self.run_id,
+                    api_key=api_key,
                     log_code=kwargs.get("log_code", False),
                     log_graph=kwargs.get("log_graph", False),
                     auto_metric_logging=kwargs.get("auto_metric_logging", False),
                     auto_param_logging=kwargs.get("auto_param_logging", False),
+                    auto_output_logging=None,
+                    log_env_details=False,
+                    log_git_metadata=False,
+                    log_git_patch=False,
+                    parse_args=False,
                 )
                 self.exp.set_name(run_name)
                 self.exp.log_parameters(parameters=project_config)
+
+            self.run_id = self.exp.get_key()
 
             self.comel_ml = comet_ml
 
@@ -100,11 +120,12 @@ class CometMLWriter:
         self.step = step
         if step == 0:
             self.timer = datetime.now()
-        else:
+        elif self.step > previous_step:
             duration = datetime.now() - self.timer
-            self.add_scalar(
-                "steps_per_sec", (self.step - previous_step) / duration.total_seconds()
-            )
+            if duration.total_seconds() > 0:
+                self.add_scalar(
+                    "steps_per_sec", (self.step - previous_step) / duration.total_seconds()
+                )
             self.timer = datetime.now()
 
     def _object_name(self, object_name):

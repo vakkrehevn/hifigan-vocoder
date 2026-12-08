@@ -1,14 +1,21 @@
 torch==2.2.0
+torchaudio==2.2.0
 torchvision==0.17.0
-torchmetrics
 numpy==1.26.4
-tqdm
-matplotlib
-pandas
-wandb
-comet_ml
-hydra-core
+hydra-core==1.3.8
+tqdm==4.70.1
+pandas==3.0.6
+matplotlib==3.11.2
+Pillow==13.0.0
+comet_ml==3.59.0
 
+# Optional template logger and development tools.
+wandb
 black
 isort
 pre-commit
+
+# Comparison with the mel preprocessing example in the assignment.
+librosa==0.10.2.post1
+scipy==1.14.1
+numba==0.61.2

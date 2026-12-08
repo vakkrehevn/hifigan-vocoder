@@ -1,0 +1,12 @@
+train:
+  _target_: src.datasets.ljspeech.LJSpeechDataset
+  root: ${oc.env:LJSPEECH_ROOT,data/LJSpeech-1.1}
+  split_path: ${oc.env:LJSPEECH_SPLIT,data/ljspeech_split.json}
+  split: train
+  sample_rate: 22050
+val:
+  _target_: src.datasets.ljspeech.LJSpeechDataset
+  root: ${oc.env:LJSPEECH_ROOT,data/LJSpeech-1.1}
+  split_path: ${oc.env:LJSPEECH_SPLIT,data/ljspeech_split.json}
+  split: val
+  sample_rate: 22050

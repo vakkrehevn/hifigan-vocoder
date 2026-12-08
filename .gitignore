@@ -81,6 +81,14 @@ celerybeat-schedule
 
 # dotenv
 .env
+.env.*
+!.env.example
+.comet.config
+.netrc
+kaggle.json
+credentials.json
+*.pem
+*.key
 
 # virtualenv
 .venv
@@ -107,6 +115,11 @@ saved/
 wandb/
 .cometml-runs/
 outputs/
+*.wav
+*.flac
+*.pt
+*.pth
+*.ckpt
 
 # editor, os cache directory
 .vscode/

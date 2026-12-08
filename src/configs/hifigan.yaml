@@ -1,0 +1,35 @@
+defaults:
+  - model@generator: hifigan_v1
+  - model@mpd: mpd
+  - model@msd: msd
+  - datasets: ljspeech
+  - dataloader: ljspeech
+  - transforms: example
+  - mel: default
+  - collate: hifigan
+  - writer: hifigan_comet
+  - _self_
+
+task: hifigan
+optimizer_g:
+  _target_: torch.optim.AdamW
+  lr: 0.0002
+  betas: [0.8, 0.99]
+  weight_decay: 0.01
+optimizer_d: ${optimizer_g}
+scheduler_g:
+  _target_: torch.optim.lr_scheduler.ExponentialLR
+  gamma: 0.999
+scheduler_d: ${scheduler_g}
+loss:
+  feature_weight: 2.0
+  mel_weight: 45.0
+trainer:
+  seed: 42
+  device: auto
+  n_epochs: 100
+  log_step: 50
+  media_step: 500
+  checkpoint_step: 500
+  save_dir: ${oc.env:HIFIGAN_SAVE_DIR,saved/hifigan}
+  resume_from: null

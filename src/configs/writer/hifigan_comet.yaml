@@ -1,0 +1,6 @@
+_target_: src.logger.CometMLWriter
+project_name: hifigan-vocoder
+workspace: null
+run_name: hifigan
+mode: online
+api_key_env: COMET_API_KEY

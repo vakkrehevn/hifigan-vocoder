@@ -1,0 +1,4 @@
+_target_: src.model.MultiPeriodDiscriminator
+periods: [2, 3, 5, 7, 11]
+negative_slope: 0.1
+channel_multiplier: 1.0

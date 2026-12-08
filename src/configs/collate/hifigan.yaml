@@ -1,0 +1,4 @@
+_target_: src.datasets.audio_segments.AudioSegmentCollator
+segment_frames: 32
+hop_length: ${mel.hop_length}
+mel_transform: ${mel}

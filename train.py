@@ -1,4 +1,5 @@
 import warnings
+import logging
 
 import hydra
 import torch
@@ -23,6 +24,28 @@ def main(config):
         config (DictConfig): hydra experiment config.
     """
     set_random_seed(config.trainer.seed)
+
+    if config.get("task") == "hifigan":
+        from src.trainer.hifigan_trainer import HiFiGANTrainer
+
+        if config.trainer.device == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        else:
+            device = config.trainer.device
+        dataloaders, _ = get_dataloaders(config, device)
+        run_id = None
+        if config.trainer.resume_from:
+            saved = torch.load(config.trainer.resume_from, map_location="cpu", weights_only=False)
+            run_id = saved.get("comet_run_id")
+            del saved
+        writer = instantiate(config.writer, logger=logging.getLogger(__name__),
+                             project_config=OmegaConf.to_container(config, resolve=True),
+                             run_id=run_id)
+        try:
+            HiFiGANTrainer(config, dataloaders, device, writer=writer).fit()
+        finally:
+            writer.exp.end()
+        return
 
     project_config = OmegaConf.to_container(config)
     logger = setup_saving_and_logging(config)
