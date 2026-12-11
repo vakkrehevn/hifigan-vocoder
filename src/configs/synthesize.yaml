@@ -1,0 +1,25 @@
+# Use only a trusted checkpoint: it contains Python/NumPy training state.
+checkpoint: null
+expected_step: 51664
+device: auto
+seed: 42
+text: null
+utterance_id: prompt
+output_dir: outputs/tts
+resynthesize: false
+overwrite: false
+dataset:
+  _target_: src.datasets.CustomDirDataset
+  root: null
+acoustic:
+  source: speechbrain/tts-tacotron2-ljspeech
+  revision: d01e530d6d8e1b388c04b882305867addbed4389
+  cache_dir: pretrained/tacotron2-ljspeech
+  max_chars: 160
+  pause_seconds: 0.15
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job:
+    chdir: false
