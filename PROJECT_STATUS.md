@@ -63,3 +63,97 @@
 - Проверить реальный запуск Comet и расход памяти в Kaggle; локально проводить только короткие проверки CPU.
 - Обучать в Kaggle на GPU; сохранять и восстанавливать генератор, дискриминаторы, оптимизаторы, планировщики, шаг и состояния случайности, обеспечив сохранность чекпоинтов за пределами временной сессии. Логировать с первого шага в Comet.
 - Для сдачи подготовить `synthesize.py`, ввод текста и CustomDirDataset, демо в свежем Colab с загрузкой тестового ZIP с Яндекс Диска, метрики, аудио и отчёт согласно условиям.
+
+
+## 11 December 2026: text-to-speech implementation, checkpoint 51 664
+
+- Added `synthesize.py`, `src/tts.py`, `CustomDirDataset`, Hydra config,
+  separate inference dependencies and five grading transcripts.
+- Acoustic model: SpeechBrain Tacotron2 LJSpeech, pinned HF revision
+  `d01e530d6d8e1b388c04b882305867addbed4389`; no pretrained vocoder.
+- Actual acoustic checkpoint loaded strictly on CPU. Finite [1,80,T] mel
+  obtained from English text. Dates/numbers expanded before SpeechBrain cleaner.
+- Project and SpeechBrain v1.0.3 mel functions compared on a synthetic waveform:
+  maximum absolute error 0.0 (torch/torchaudio 2.2.0+cpu).
+- Four focused tests passed. A small synthetic generator checkpoint was used
+  for CLI plumbing; its audio must not be used as evidence of trained quality.
+- Actual trained weights remain in user's Kaggle Version 3. Complete TTS
+  inference/listening with those weights is the immediate next check.
+- See README_TTS.md for commands and current limitations. Submission demo,
+  neural MOS and report remain unfinished.
+
+
+## 11 December 2026: real Kaggle TTS and UTMOS completed
+
+- User ran the trusted step-51664 vocoder with Tacotron2 on Kaggle CPU/Python
+  3.13. Prompt: 4.9324 s. All five grading texts succeeded and were reported
+  intelligible by the user. No assistant listening claim or human MOS.
+- Received hifigan_tts_results_51664.zip (3,183,673 bytes), 6 WAVs and 2 manifests.
+  CRC, 22050-Hz mono PCM16, exact lengths, all text/chunk metadata and no
+  clipping verified. All 5 grading transcripts match the supplied task.
+- UTMOS22 strong / tarepan/SpeechMOS:v1.2.0 measured on full WAVs. Mean of
+  5 grading TTS files 3.041823864, prompt 3.250254393. CPU metric environment
+  torch/torchaudio2.2.0+cpu; no amplitude normalization or trimming.
+- Paired LJ validation: originals UTMOS4.395534674, resynthesis2.668191751,
+  n=3 each; mean log-mel MAE0.339392066 and STFT convergence0.461227824.
+- Added evaluate_mos.py; raw per-file scores, hashes, figures and analysis
+  saved separately. External GT audio, final Comet report and verified Colab
+  demo are still missing. No claim that homework submission is complete.
+
+
+## 11 December 2026: external reference dataset obtained
+
+Public URL: https://disk.360.yandex.ru/d/Mzh9T9OEZKSsww.
+API metadata, uploaded test_data.zip and actual downloader bytes all match:
+6209728 bytes, SHA256 0c085493c72493564df3a4c7b296ae7069d69887421f2d4bbcbd19517ec7dc1f.
+5 exact grading texts and 5 GT WAVs verified; stereo, DLA44100/PCM16,
+others22050/PCM24. Added generic public Yandex ZIP downloader and three
+focused tests (nested/flat layout and traversal rejection); seven tests pass.
+Prepared hifigan_external_check_51664.ipynb for Kaggle: external resynthesis
+and full TTS on the three LJ validation transcripts. Actual external
+resynthesis with the trained weights and LJ text synthesis remain to run.
+UTMOS on prepared mono22050 PCM16 external GT mean3.347500134 (n=5);
+resampled references have no gain normalization. External TTS5 mean3.0418
+is already available; external GT/resynthesis paired analysis remains.
+
+
+## 11 December 2026: all audio evaluation completed
+
+Received hifigan_external_and_lj_51664.zip (6726787 bytes), step51664,
+13 WAVs: 5 external references, 5 resyntheses, 3 LJ TTS. CRC, hashes, mono22050
+PCM16, exact resynthesis lengths, texts and nonclipping checks passed.
+User feedback: LJ examples good; external examples somewhat noisy but
+broadly intelligible. No assistant listening claim and no human MOS study.
+UTMOS means: external reference3.347500134 / resynthesis1.394242239 /
+fullTTS3.041823864; LJ reference4.395534674 / resynthesis2.668191751 /
+fullTTS3.327670972. Spectral MAE means .339392066 LJ vs .401083750 external;
+STFT convergence .461227824 LJ vs .647093081 external. Three-way waveform/mel
+figures and duration comparisons complete for all8 transcripts.
+Report/packet now contain all25 WAVs and all individual scores/figures.
+
+Added export_vocoder.py: exact generator/config-only export; safe load,
+strict state check, SHA256, source-protection check and exact output-equivalence
+test. Training writer instantiate now uses _recursive_=False/_convert_=all
+matching the successful Kaggle notebook. Root requirements now include TTS
+and use compatible binary ranges; install_runtime.py preserves installed binary
+versions. Root requirements dry-run passes; all15 tests pass in5.84s locally.
+
+Still pending: real compact weight export/public link, repository integration,
+actual fresh Colab demo, final Comet publication/full log history verification.
+GitHub plugin suggested, but connection has not been confirmed.
+
+## Public compact checkpoint and final demo preparation
+
+User published https://disk.360.yandex.ru/d/3bU1YmEHadVu_g. Actual downloaded
+size55825483, SHA256 2a1a24dd825c9abb51efa907be9402d1e495f75acd0ae379f1cdc47c4d082b16.
+Safe weights-only load and strict own-generator instantiation passed, step51664.
+Added download_resources.py (vocoder SHA256 + pinned acoustic/UTMOS cache),
+run_demo.py (Yandex dataset, all transcripts, typed prompt, neural MOS, runlogs/ZIP)
+and demo.ipynb (clone/root install/one dataset URL/players/results).
+Real local CPU end-to-end run passed: six finite nonzero mono22050 WAVs,
+complete per-file UTMOS, exact dataset IDs, archive CRC. Mean2.930366850
+for this new CPU run is separate from original Kaggle mean3.041823864.
+All15 tests passed in5.79s after code changes.
+Still pending: committing changes to private repo, actual fresh Colab Run All,
+Comet report publication and full training history verification.
+GitHub CLI has no authenticated account; anonymous clone of the private repo fails.

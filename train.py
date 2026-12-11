@@ -40,7 +40,7 @@ def main(config):
             del saved
         writer = instantiate(config.writer, logger=logging.getLogger(__name__),
                              project_config=OmegaConf.to_container(config, resolve=True),
-                             run_id=run_id)
+                             run_id=run_id, _recursive_=False, _convert_="all")
         try:
             HiFiGANTrainer(config, dataloaders, device, writer=writer).fit()
         finally:
